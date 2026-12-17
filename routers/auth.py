@@ -23,9 +23,13 @@ async def login(credentials: UserLogin):
     user = await users_col.find_one({"email": credentials.email})
     if not user or not verify_password(credentials.password, user["password"]):
         raise HTTPException(status_code=401, detail="Invalid email or password")
-    
+
+    user_id_str = str(user["_id"])
     token = create_access_token(data={"sub": str(user["_id"])})
-    return {"access_token": token, "token_type": "bearer"}
+    return {
+        "access_token": token, 
+        "token_type": "bearer",
+        "user":UserLoginResponse()}
 
 @router.post("/change-password")
 async def change_password(data: ChangePassword, current_user: dict = Depends(get_current_user)):
