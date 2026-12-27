@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+motor
+pydantic
+pydantic-settings
+python-dotenv
+sse-starlette
+PyJWT>=2.8.0
