@@ -40,14 +40,6 @@ async def update_product(product_id: int, update_data: ProductUpdateSchema):
 
     return {"message": f"Product {product_id} updated successfully"}
 
-@router.delete("/api/products/{product_id}", response_model=Dict[str, str], include_in_schema=False)
-@router.delete("/products/{product_id}", response_model=Dict[str, str])
-async def delete_product(product_id: int):
-    result = await products_col.delete_one({"id": product_id})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Product not found")
-    return {"message": f"Product {product_id} deleted successfully"}
-
 @router.post("/products/bulk", response_model=Dict[str, str])
 async def create_products_bulk(products: List[ProductSchema]):
     if not products:
@@ -72,6 +64,13 @@ async def delete_products_bulk(payload: BulkDeleteSchema):
     result = await products_col.delete_many({"id": {"$in": payload.product_ids}})
     return {"message": f"Successfully deleted {result.deleted_count} products"}
 
+@router.delete("/products/{product_id}", response_model=Dict[str, str])
+async def delete_product(product_id: int):
+    result = await products_col.delete_one({"id": product_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"message": f"Product {product_id} deleted successfully"}
+
 @router.get("/product/stream")
 async def stream_products():
     async def event_generator():
@@ -92,7 +91,7 @@ async def stream_products():
                     update_payload = {
                         "action": operation,
                         "product": doc if operation != "delete" else None,
-                        "productId": doc.get("id") if operation != "delete" else change["documentKey"].get("id"),
+                        "productId": doc.get("id") if operation != "delete" else None,
                     }
                     yield {"event": "product_update", "data": json.dumps(update_payload)}
         except asyncio.CancelledError:

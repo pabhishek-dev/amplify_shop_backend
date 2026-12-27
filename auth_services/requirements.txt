@@ -4,8 +4,6 @@ motor
 pydantic
 pydantic-settings
 python-dotenv
-sse-starlette
-passlib>=1.7.4
-bcrypt==3.2.2
 email-validator>=2.1.0
+bcrypt==3.2.2
 PyJWT>=2.8.0
